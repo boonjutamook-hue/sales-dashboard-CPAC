@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Net Sales Performance 2026</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+.sp-db { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f5f5f3; color: #1a1a1a; font-size: 14px; padding: 20px; position: relative; }
+.sp-db * { font-family: inherit; line-height: 1.4; }
+.page { max-width: 1100px; margin: 0 auto; }
+.hd { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.hd-title { font-size: 20px; font-weight: 600; color: #111; }
+.hd-sub { font-size: 13px; color: #666; margin-top: 3px; }
+.add-btn { padding: 8px 18px; border: 1px solid #bbb; border-radius: 8px; font-size: 13px; background: #fff; color: #111; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.add-btn:hover { background: #f0f0ee; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 12px; margin-bottom: 20px; }
+.card { background: #fff; border-radius: 10px; padding: 16px 18px; border: 1px solid #e8e8e6; }
+.card-label { font-size: 11px; color: #888; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em; }
+.card-val { font-size: 22px; font-weight: 600; color: #111; }
+.card-unit { font-size: 13px; color: #888; font-weight: 400; }
+.card-sub { font-size: 12px; margin-top: 4px; }
+.pos { color: #1D9E75; } .neg { color: #D85A30; }
+.section { background: #fff; border: 1px solid #e8e8e6; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.sec-title { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 14px; text-transform: uppercase; letter-spacing: .04em; }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab { padding: 5px 14px; border-radius: 99px; border: 1px solid #ddd; font-size: 12px; background: transparent; color: #666; cursor: pointer; transition: all .15s; }
+.tab:hover { background: #f0f0ee; }
+.tab.active { background: #111; color: #fff; border-color: #111; }
+.chart-wrap { position: relative; width: 100%; height: 280px; }
+.chart-wrap canvas { display: block; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; font-size: 12px; color: #666; align-items: center; }
+.l-bar { width: 12px; height: 12px; border-radius: 2px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+.l-line { width: 22px; height: 2px; display: inline-block; margin-right: 5px; vertical-align: middle; position: relative; top: -1px; }
+.l-line::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: inherit; position: absolute; top: -2px; left: 8px; }
+.pms-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 12px; }
+.pms-card { background: #f9f9f7; border-radius: 10px; padding: 14px 16px; border: 1px solid #e8e8e6; }
+.pms-name { font-size: 11px; font-weight: 600; color: #888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
+.pms-val { font-size: 18px; font-weight: 600; color: #111; }
+.pms-sub { font-size: 12px; margin-top: 3px; }
+.data-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+.data-table th { font-weight: 600; color: #888; text-align: left; padding: 8px; border-bottom: 1px solid #eee; font-size: 11px; text-transform: uppercase; }
+.data-table td { padding: 7px 8px; border-bottom: 1px solid #f0f0ee; color: #111; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #fafaf8; }
+.no-act { color: #ccc; }
+.del-btn { background: none; border: none; color: #bbb; font-size: 13px; padding: 2px 4px; cursor: pointer; }
+.del-btn:hover { color: #D85A30; }
+.divider { border: none; border-top: 1px solid #eee; margin: 12px 0; }
+.grp-label { font-size: 12px; font-weight: 600; color: #444; margin-bottom: 8px; }
+.overlay { display: none; position: absolute; inset: 0; background: rgba(0,0,0,.45); z-index: 9999; align-items: flex-start; justify-content: center; padding-top: 60px; min-height: 100%; }
+.overlay.open { display: flex; }
+.modal { background: #fff; border-radius: 14px; padding: 24px; width: 400px; max-width: 92%; max-height: 80vh; overflow-y: auto; box-shadow: 0 8px 40px rgba(0,0,0,.2); }
+.modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #111; }
+.field { margin-bottom: 12px; }
+.field label { font-size: 12px; color: #666; display: block; margin-bottom: 4px; }
+.field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 7px; font-size: 13px; background: #fff; color: #111; outline: none; -webkit-appearance: none; appearance: none; }
+.field input:focus, .field select:focus { border-color: #378ADD; }
+.modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.btn-cancel { padding: 8px 18px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; background: transparent; color: #666; cursor: pointer; }
+.btn-save { padding: 8px 18px; border: 1px solid #111; border-radius: 8px; font-size: 13px; background: #111; color: #fff; cursor: pointer; }
+.err-box { background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #856404; display: none; }
+@media(max-width:640px){ .hd{flex-direction:column} .cards{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="sp-db" id="sp-db">
+<div class="page">
+
+<div id="err-box" class="err-box"></div>
+
+<div class="hd">
+  <div>
+    <div class="hd-title">Net Sales Performance 2026</div>
+    <div class="hd-sub">ข้อมูลยอดขายรายเดือน · Channel Management</div>
+  </div>
+  <button class="add-btn" onclick="openModal()">＋ เพิ่มข้อมูลเดือนใหม่</button>
+</div>
+
+<div class="cards" id="kpi-cards"></div>
+
+<div class="section">
+  <div class="sec-title">ยอดขาย NET SALES · เปรียบเทียบรายเดือน</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchChart('all',this)">Channel Total</button>
+    <button class="tab" onclick="switchChart('pms1',this)">PMS1 RMC</button>
+    <button class="tab" onclick="switchChart('pms2',this)">PMS2 HVP</button>
+    <button class="tab" onclick="switchChart('pms3',this)">PMS3 Others</button>
+    <button class="tab" onclick="switchChart('pms4',this)">PMS4 1Click</button>
+    <button class="tab" onclick="switchChart('pms5',this)">PMS5 New Comer</button>
+  </div>
+  <div class="legend-row">
+    <span><span class="l-bar" style="background:#378ADD"></span>Actual 2026</span>
+    <span><span class="l-line" style="background:#E24B4A"></span>Plan 2026</span>
+    <span id="legend-y25"><span class="l-line" style="background:#3B6D11"></span>Actual 2025</span>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="myChart"></canvas>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">สรุปยอดขายแต่ละ PMS · YTD 2026</div>
+  <div class="pms-grid" id="pms-summary"></div>
+</div>
+
+<div class="section">
+  <div class="sec-title" id="tbl-title">ตาราง Channel Management รายเดือน</div>
+  <div style="overflow-x:auto">
+    <table class="data-table">
+      <thead id="tbl-head"></thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- .page -->
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>＋ เพิ่ม / แก้ไขข้อมูลเดือน</h3>
+    <div class="field"><label>เดือน</label>
+      <select id="i-month">
+        <option value="">-- เลือกเดือน --</option>
+        <option>Jun</option><option>Jul</option><option>Aug</option>
+        <option>Sep</option><option>Oct</option><option>Nov</option><option>Dec</option>
+      </select>
+    </div>
+    <hr class="divider">
+    <div class="grp-label">Channel Management (ล้านบาท)</div>
+    <div class="field"><label>Actual 2026</label><input type="number" id="i-act" placeholder="เช่น 65.5" step="0.01" min="0"></div>
+    <hr class="divider">
+    <div class="grp-label">PMS1 – Net Sales RMC</div>
+    <div class="field"><label>Actual (ล้านบาท)</label><input type="number" id="i-p1" placeholder="เช่น 57.3" step="0.01" min="0"></div>
+    <hr class="divider">
+    <div class="grp-label">PMS2 – Net Sales HVP</div>
+    <div class="field"><label>Actual (ล้านบาท)</label><input type="number" id="i-p2" placeholder="เช่น 20.0" step="0.01" min="0"></div>
+    <hr class="divider">
+    <div class="grp-label">PMS3 – Net Sales Others</div>
+    <div class="field"><label>Actual (ล้านบาท)</label><input type="number" id="i-p3" placeholder="เช่น 10.0" step="0.01" min="0"></div>
+    <hr class="divider">
+    <div class="grp-label">PMS4 – 1Click Telesales Lead</div>
+    <div class="field"><label>Actual (ล้านบาท)</label><input type="number" id="i-p4" placeholder="เช่น 1.5" step="0.001" min="0"></div>
+    <hr class="divider">
+    <div class="grp-label">PMS5 – New Comer via Telesales</div>
+    <div class="field"><label>Actual (ราย)</label><input type="number" id="i-p5" placeholder="เช่น 310" step="1" min="0"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn-save" onclick="saveData()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- .sp-db -->
+
+<script>
+/* ===== DATA ===== */
+var D = {
+  mo: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  act:  [41.77,46.32,69.28,44.85,59.32,null,null,null,null,null,null,null],
+  plan: [43,43,49,35,45,44,45,45,36,42,45,44],
+  y25:  [41.92,39.76,46.99,43.72,46.57,45.07,39.68,42.46,36.10,39.30,41.75,48.22],
+  p1:   [38.99,40.81,57.34,38.79,47.55,null,null,null,null,null,null,null],
+  p1pl: [38,38,43,32,39,39,40,39,33,37,39,39],
+  p2:   [15.99,16.39,23.64,16.20,19.97,null,null,null,null,null,null,null],
+  p2pl: [10,10,15,12,12,12,12,12,10,10,12,12],
+  p3:   [2.79,5.52,11.94,6.07,11.76,4.30,null,null,null,null,null,null],
+  p3pl: [5,5,6,3,6,5,5,6,3,5,6,5],
+  p4:   [0.336,0.864,1.478,0.786,1.409,null,null,null,null,null,null,null],
+  p4pl: [0.8,0.83,1.0,0.6,0.83,0.83,0.83,0.9,0.8,0.83,0.92,0.83],
+  p5:   [249,333,376,288,330,null,null,null,null,null,null,null],
+  p5pl: [290,290,300,290,290,295,295,290,290,290,290,290],
+  p5y25:[278,414,389,313,338,341,330,284,259,243,234,243]
+};
+
+var view = 'all';
+
+/* ===== HELPERS ===== */
+function f(v,d){ return (v==null||isNaN(v)) ? '-' : (+v).toFixed(d==null?2:d); }
+function pct(v){ return (v==null||isNaN(v)) ? '-' : (v>=0?'+':'')+(v*100).toFixed(1)+'%'; }
+function sumA(a){ return a.filter(function(v){return v!=null&&!isNaN(v);}).reduce(function(s,v){return s+v;},0); }
+function sumN(a,n){ return a.slice(0,n).reduce(function(s,v){return s+(v==null||isNaN(v)?0:v);},0); }
+function nAct(){ return D.act.filter(function(v){return v!=null&&!isNaN(v);}).length; }
+function lastIdx(){ var li=-1; D.act.forEach(function(v,i){if(v!=null&&!isNaN(v))li=i;}); return li; }
+
+/* ===== KPI ===== */
+function buildKPI(){
+  var n=nAct(), ytdA=sumA(D.act), ytdP=sumN(D.plan,n), ytd25=sumN(D.y25,n);
+  var vs=(ytdA-ytdP)/ytdP, gr=(ytdA-ytd25)/ytd25;
+  var li=lastIdx(), la=D.act[li], lp=D.plan[li], lv=(la-lp)/lp;
+  document.getElementById('kpi-cards').innerHTML =
+    card('YTD Actual', f(ytdA,0)+' <span class="card-unit">ล้าน</span>', pct(vs)+' vs Plan', vs) +
+    card('YTD Plan ('+n+' เดือน)', f(ytdP,0)+' <span class="card-unit">ล้าน</span>', 'Full Year: '+sumN(D.plan,12)+' MB', null) +
+    card('Growth vs 2025', pct(gr), '2025 YTD: '+f(ytd25,0)+' ล้าน', gr) +
+    card('เดือนล่าสุด ('+D.mo[li]+')', f(la,1), pct(lv)+' vs Plan ('+f(lp,0)+')', lv);
+}
+function card(label, val, sub, trend){
+  var tc = trend==null ? '' : (trend>=0 ? 'pos' : 'neg');
+  return '<div class="card"><div class="card-label">'+label+'</div><div class="card-val">'+val+'</div><div class="card-sub '+tc+'">'+sub+'</div></div>';
+}
+
+/* ===== PMS SUMMARY ===== */
+function buildPMS(){
+  var n=nAct();
+  var rows = [
+    ['PMS1 · RMC','MB',D.p1,D.p1pl,false],
+    ['PMS2 · HVP','MB',D.p2,D.p2pl,false],
+    ['PMS3 · Others','MB',D.p3,D.p3pl,false],
+    ['PMS4 · 1Click','MB',D.p4,D.p4pl,true],
+    ['PMS5 · New Comer','ราย',D.p5,D.p5pl,false]
+  ];
+  document.getElementById('pms-summary').innerHTML = rows.map(function(r){
+    var name=r[0],unit=r[1],aArr=r[2],pArr=r[3],is4=r[4];
+    var a=sumA(aArr), p=sumN(pArr,n), v=(a-p)/p;
+    var dv = unit==='ราย' ? Math.round(a).toLocaleString() : f(a, is4?3:0);
+    var dp = unit==='ราย' ? Math.round(p).toLocaleString() : f(p,0);
+    return '<div class="pms-card"><div class="pms-name">'+name+'</div>'+
+      '<div class="pms-val">'+dv+' <span class="card-unit">'+unit+'</span></div>'+
+      '<div class="pms-sub '+(v>=0?'pos':'neg')+'">'+pct(v)+' vs Plan '+dp+'</div></div>';
+  }).join('');
+}
+
+/* ===== CHART (native Canvas, no lib needed) ===== */
+var CFG = {
+  all:  { act:function(){return D.act;},  plan:function(){return D.plan;},  y25:function(){return D.y25;},     unit:'ล้านบาท', label:'Channel Management' },
+  pms1: { act:function(){return D.p1;},   plan:function(){return D.p1pl;},  y25:null,                          unit:'ล้านบาท', label:'PMS1 Net Sales RMC' },
+  pms2: { act:function(){return D.p2;},   plan:function(){return D.p2pl;},  y25:null,                          unit:'ล้านบาท', label:'PMS2 Net Sales HVP' },
+  pms3: { act:function(){return D.p3;},   plan:function(){return D.p3pl;},  y25:null,                          unit:'ล้านบาท', label:'PMS3 Net Sales Others' },
+  pms4: { act:function(){return D.p4;},   plan:function(){return D.p4pl;},  y25:null,                          unit:'ล้านบาท', label:'PMS4 1Click Telesales' },
+  pms5: { act:function(){return D.p5;},   plan:function(){return D.p5pl;},  y25:function(){return D.p5y25;},   unit:'ราย',    label:'PMS5 New Comer' }
+};
+
+function drawChart(){
+  var cfg = CFG[view];
+  var canvas = document.getElementById('myChart');
+  var wrap = canvas.parentElement;
+  var W = wrap.clientWidth || 700;
+  var H = 280;
+  canvas.width = W * (window.devicePixelRatio||1);
+  canvas.height = H * (window.devicePixelRatio||1);
+  canvas.style.width = W+'px';
+  canvas.style.height = H+'px';
+  var ctx = canvas.getContext('2d');
+  ctx.scale(window.devicePixelRatio||1, window.devicePixelRatio||1);
+
+  var actArr = cfg.act();
+  var planArr = cfg.plan();
+  var y25Arr = cfg.y25 ? cfg.y25() : null;
+
+  document.getElementById('legend-y25').style.display = y25Arr ? '' : 'none';
+
+  /* find max */
+  var all = actArr.concat(planArr).concat(y25Arr||[]).filter(function(v){return v!=null&&!isNaN(v);});
+  var maxV = Math.max.apply(null,all) * 1.15 || 100;
+  var minV = 0;
+
+  /* layout */
+  var PAD = { top:20, right:20, bottom:40, left:55 };
+  var CW = W - PAD.left - PAD.right;
+  var CH = H - PAD.top - PAD.bottom;
+  var N = D.mo.length; // 12
+  var barW = (CW / N) * 0.45;
+
+  function yPx(v){ return PAD.top + CH - (v - minV)/(maxV-minV) * CH; }
+  function xCenter(i){ return PAD.left + (i + 0.5) * (CW/N); }
+
+  ctx.clearRect(0,0,W,H);
+
+  /* grid lines */
+  var steps = 5;
+  ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#888';
+  ctx.font = '10px Segoe UI, sans-serif';
+  ctx.textAlign = 'right';
+  for(var g=0; g<=steps; g++){
+    var gv = minV + (maxV-minV)*g/steps;
+    var gy = yPx(gv);
+    ctx.beginPath(); ctx.moveTo(PAD.left, gy); ctx.lineTo(PAD.left+CW, gy); ctx.stroke();
+    ctx.fillText(view==='pms4' ? gv.toFixed(1) : Math.round(gv), PAD.left-6, gy+3);
+  }
+
+  /* x labels */
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#666';
+  ctx.font = '11px Segoe UI, sans-serif';
+  D.mo.forEach(function(m,i){
+    ctx.fillText(m, xCenter(i), H-PAD.bottom+16);
+  });
+
+  /* bars - Actual 2026 */
+  actArr.forEach(function(v,i){
+    if(v==null||isNaN(v)) return;
+    var bx = xCenter(i) - barW/2;
+    var by = yPx(v);
+    var bh = yPx(0) - by;
+    ctx.fillStyle = '#378ADD';
+    roundRect(ctx, bx, by, barW, bh, 3);
+  });
+
+  /* line - Plan 2026 */
+  drawLine(ctx, planArr, xCenter, yPx, '#E24B4A', [6,4]);
+
+  /* line - Actual 2025 */
+  if(y25Arr) drawLine(ctx, y25Arr, xCenter, yPx, '#3B6D11', [3,3]);
+
+  /* tooltip on hover — skip for simplicity, focus on render */
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h);
+  ctx.lineTo(x, y+h);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawLine(ctx, arr, xCenter, yPx, color, dash){
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.setLineDash(dash||[]);
+  ctx.beginPath();
+  var started = false;
+  arr.forEach(function(v,i){
+    if(v==null||isNaN(v)) return;
+    var px = xCenter(i), py = yPx(v);
+    if(!started){ ctx.moveTo(px,py); started=true; }
+    else ctx.lineTo(px,py);
+  });
+  ctx.stroke();
+  ctx.setLineDash([]);
+  /* dots */
+  ctx.fillStyle = color;
+  arr.forEach(function(v,i){
+    if(v==null||isNaN(v)) return;
+    ctx.beginPath();
+    ctx.arc(xCenter(i), yPx(v), 3.5, 0, Math.PI*2);
+    ctx.fill();
+  });
+}
+
+/* ===== TABLE ===== */
+function buildTable(){
+  var cfg = CFG[view];
+  var hasY25 = !!cfg.y25;
+  var is5 = view==='pms5', is4 = view==='pms4';
+  document.getElementById('tbl-title').textContent = 'ตาราง '+cfg.label+' รายเดือน ('+cfg.unit+')';
+  document.getElementById('tbl-head').innerHTML =
+    '<tr><th>เดือน</th><th>Plan</th><th>Actual</th>'+(hasY25?'<th>2025</th>':'')+'<th>vs Plan</th>'+(hasY25?'<th>Growth</th>':'')+'<th></th></tr>';
+  document.getElementById('tbl-body').innerHTML = D.mo.map(function(m,i){
+    var a=cfg.act()[i], p=cfg.plan()[i], y=hasY25?cfg.y25()[i]:null;
+    var hasA = a!=null&&!isNaN(a);
+    var vs = hasA&&p ? (a-p)/p : null;
+    var gr = hasA&&y ? (a-y)/y : null;
+    function dv(v){ return (v==null||isNaN(v))?'-': is5?Math.round(v).toLocaleString(): is4?f(v,3):f(v,2); }
+    return '<tr>'+
+      '<td style="font-weight:600">'+m+'</td>'+
+      '<td>'+(is5?Math.round(p).toLocaleString():is4?f(p,2):f(p,0))+'</td>'+
+      '<td style="font-weight:600">'+(hasA?dv(a):'<span class="no-act">–</span>')+'</td>'+
+      (hasY25?'<td style="color:#888">'+dv(y)+'</td>':'')+
+      '<td class="'+(vs==null?'':(vs>=0?'pos':'neg'))+'">'+pct(vs)+'</td>'+
+      (hasY25?'<td class="'+(gr==null?'':(gr>=0?'pos':'neg'))+'">'+pct(gr)+'</td>':'')+
+      '<td><button class="del-btn" onclick="clearRow('+i+')">✕</button></td>'+
+    '</tr>';
+  }).join('');
+}
+
+/* ===== ACTIONS ===== */
+function refresh(){ buildKPI(); buildPMS(); drawChart(); buildTable(); }
+
+function switchChart(v, el){
+  view = v;
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  drawChart(); buildTable();
+}
+
+function openModal(){ document.getElementById('overlay').classList.add('open'); }
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+  ['i-month','i-act','i-p1','i-p2','i-p3','i-p4','i-p5'].forEach(function(id){
+    var e=document.getElementById(id); if(e) e.value='';
+  });
+}
+function saveData(){
+  var month = document.getElementById('i-month').value;
+  if(!month){ alert('กรุณาเลือกเดือน'); return; }
+  function gv(id){ var v=parseFloat(document.getElementById(id).value); return isNaN(v)?null:v; }
+  var act = gv('i-act');
+  if(act==null){ alert('กรุณากรอก Actual ของ Channel Management'); return; }
+  var idx = D.mo.indexOf(month);
+  if(idx<0) return;
+  D.act[idx]=act;
+  var v1=gv('i-p1'); if(v1!=null) D.p1[idx]=v1;
+  var v2=gv('i-p2'); if(v2!=null) D.p2[idx]=v2;
+  var v3=gv('i-p3'); if(v3!=null) D.p3[idx]=v3;
+  var v4=gv('i-p4'); if(v4!=null) D.p4[idx]=v4;
+  var v5=gv('i-p5'); if(v5!=null) D.p5[idx]=v5;
+  closeModal(); refresh();
+}
+function clearRow(i){
+  if(!confirm('ล้าง Actual ของเดือน '+D.mo[i]+'?')) return;
+  ['act','p1','p2','p3','p4','p5'].forEach(function(k){ D[k][i]=null; });
+  refresh();
+}
+
+document.getElementById('overlay').addEventListener('click', function(e){
+  if(e.target===e.currentTarget) closeModal();
+});
+window.addEventListener('resize', function(){ drawChart(); });
+
+/* ===== INIT ===== */
+refresh();
+</script>
+</body>
+</html>
